@@ -1,0 +1,11 @@
+class Comercio:
+    COL_REGISTRO_ID = "ID_Registro"
+    COL_COMERCIO_ID = "ID_Comercio"
+    COL_ESTADO_DEF = "Estado_Definitivo"
+    COL_ESTADO_ACT = "Estado_Actual"
+    COL_NOMBRE_FANTASIA = "Nombre_Fantasia"
+    COL_CALLE = "Calle"
+    COL_NUMERO = "Numero"
+    COL_TIPO_ACTIVIDAD = "Tipo_Actividad"
+    COL_ACTIVIDAD = "Actividad"
+    COL_SECTOR = "Sector"

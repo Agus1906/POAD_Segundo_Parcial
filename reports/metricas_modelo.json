@@ -1,0 +1,129 @@
+{
+  "semilla": 7,
+  "entrenamiento": 180,
+  "prueba": 46,
+  "descripciones_totales": 226,
+  "accuracy": 0.8695652173913043,
+  "f1_macro": 0.6242690058479532,
+  "baseline_accuracy": 0.5869565217391305,
+  "baseline_f1_macro": 0.1232876712328767,
+  "clases": [
+    "Comercio General / Minorista",
+    "Gastronomía y Alimentos",
+    "Motores y Maquinarias",
+    "Producción e Industria",
+    "Publicidad y Cartelería",
+    "Servicios y Administración"
+  ],
+  "matriz": [
+    [
+      26,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      5,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      4,
+      0
+    ],
+    [
+      3,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "reporte": {
+    "Comercio General / Minorista": {
+      "precision": 0.8666666666666667,
+      "recall": 0.9629629629629629,
+      "f1-score": 0.9122807017543859,
+      "support": 27.0
+    },
+    "Gastronomía y Alimentos": {
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.8333333333333334,
+      "support": 6.0
+    },
+    "Motores y Maquinarias": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 5.0
+    },
+    "Producción e Industria": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "Publicidad y Cartelería": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 4.0
+    },
+    "Servicios y Administración": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3.0
+    },
+    "accuracy": 0.8695652173913043,
+    "macro avg": {
+      "precision": 0.6166666666666667,
+      "recall": 0.6327160493827161,
+      "f1-score": 0.6242690058479532,
+      "support": 46.0
+    },
+    "weighted avg": {
+      "precision": 0.8130434782608696,
+      "recall": 0.8695652173913043,
+      "f1-score": 0.839816933638444,
+      "support": 46.0
+    }
+  },
+  "capas": [
+    1500,
+    64,
+    32,
+    6
+  ],
+  "iteraciones": 76,
+  "perdida": 0.004576192113172821,
+  "advertencias": [],
+  "limitacion": "Etiquetas débiles de reglas del P1; mide acuerdo con esas reglas, no exactitud sectorial municipal."
+}
