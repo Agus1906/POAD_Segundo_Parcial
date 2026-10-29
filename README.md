@@ -1,5 +1,11 @@
 # Segundo parcial POAD - Dashboard analítico de comercios de Mendoza
 
+Repositorio de entrega: https://github.com/Agus1906/POAD_Segundo_Parcial
+
+**[Abrir el informe del segundo parcial (PDF)](output/pdf/POAD_Parcial_2_Resuelto.pdf)**
+
+![Vista del dashboard](reports/capturas/01_resumen.png)
+
 Continuación de https://github.com/AlejandroPascolo/parcial-poad-dash
 Base de código: commit 123e817ee6d3d54dd1f7f69cc5c7874e95933ef5.
 
@@ -54,9 +60,16 @@ El gráfico de sectores cuenta actividades (cada fila en un sector), evitando as
 Con el servidor iniciado, ejecutar `python scripts/verificar.py`.
 El script usa Microsoft Edge instalado en la ruta estándar de Windows.
 
-## Publicación del segundo parcial
-El repositorio público enlazado contiene la base del P1. La conexión disponible al preparar esta entrega tiene permisos de lectura, sin push. El código del P2 se entrega localmente y en ZIP; debe subirse al repositorio por un integrante con permiso antes de presentar. No se afirma que esta versión ya esté publicada.
-Se incluye `PUBLICAR_GITHUB.md` con pasos concretos.
+## Entrega para revisión docente
+
+- [Informe completo en PDF](output/pdf/POAD_Parcial_2_Resuelto.pdf)
+- [Backend y ETL](backend/etl.py)
+- [Entrenamiento de la red neuronal](entrenar.py)
+- [Métricas del modelo](reports/metricas_modelo.json)
+- [Verificación de funcionamiento](reports/verificacion.json)
+- [Captura de la clasificación](reports/capturas/03_modelo.png)
+
+El repositorio incluye el CSV y el modelo entrenado. GitHub permite revisar código y documentación; para usar los filtros y ejecutar inferencias hay que iniciar la aplicación localmente con las instrucciones anteriores.
 
 ## Fuentes
 CSV versionado del repositorio del equipo. La documentación original atribuye la fuente a https://datos.ciudaddemendoza.gob.ar/dataset/comercios-habilitados (junio 2026); no se descargó una versión nueva ni se verificó su fecha de actualización.
