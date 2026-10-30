@@ -2,6 +2,7 @@
   "resultado": "OK",
   "backend": "Totales, estadística, filtros vacíos y partición sin fuga verificados",
   "navegador": "Gráficos, inferencia, filtro real, reset y CSV verificados",
+  "xgboost": "Partición por calle, métricas recalculadas, persistencia, consulta y CSV verificados",
   "errores_js": [],
   "actividades_filtro_san_martin": 2011
 }

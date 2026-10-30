@@ -1,0 +1,86 @@
+{
+  "semilla": 7,
+  "calles_totales": 262,
+  "entrenamiento": 209,
+  "prueba": 53,
+  "features": [
+    "carteleria_total",
+    "diversidad_actividades",
+    "diversidad_sectores"
+  ],
+  "xgboost": {
+    "r2": 0.8483847379684448,
+    "rmse": 23.224320863909966,
+    "mae": 7.897180080413818
+  },
+  "referencia_media": {
+    "r2": -0.00028420186503153033,
+    "rmse": 59.65313891317595,
+    "mae": 36.27137311546447
+  },
+  "media_entrenamiento": 30.27751196172249,
+  "importancias": {
+    "carteleria_total": 0.9082638025283813,
+    "diversidad_actividades": 0.08821593225002289,
+    "diversidad_sectores": 0.0035203122533857822
+  },
+  "rangos_entrenamiento": {
+    "carteleria_total": [
+      0,
+      717
+    ],
+    "diversidad_actividades": [
+      1,
+      149
+    ],
+    "diversidad_sectores": [
+      1,
+      6
+    ]
+  },
+  "parametros": {
+    "objective": "reg:squarederror",
+    "base_score": null,
+    "booster": null,
+    "callbacks": null,
+    "colsample_bylevel": null,
+    "colsample_bynode": null,
+    "colsample_bytree": null,
+    "device": null,
+    "early_stopping_rounds": null,
+    "enable_categorical": true,
+    "eval_metric": null,
+    "feature_types": null,
+    "feature_weights": null,
+    "gamma": null,
+    "grow_policy": null,
+    "importance_type": null,
+    "interaction_constraints": null,
+    "learning_rate": 0.08,
+    "max_bin": null,
+    "max_cat_threshold": null,
+    "max_cat_to_onehot": null,
+    "max_delta_step": null,
+    "max_depth": 4,
+    "max_leaves": null,
+    "min_child_weight": null,
+    "missing": NaN,
+    "monotone_constraints": null,
+    "multi_strategy": null,
+    "n_estimators": 100,
+    "n_jobs": 2,
+    "num_parallel_tree": null,
+    "random_state": 7,
+    "reg_alpha": null,
+    "reg_lambda": null,
+    "sampling_method": null,
+    "scale_pos_weight": null,
+    "subsample": null,
+    "tree_method": null,
+    "validate_parameters": null,
+    "verbosity": null
+  },
+  "sha256_csv": "02813d78855ffd3190c9f8af0eeb8ad70eeb8c7bac705f3fb37e33723d5d6fc3",
+  "alcance": "Estimación transversal del número de comercios por calle a partir del mismo registro. No es pronóstico temporal, densidad por superficie, capacidad ni rentabilidad.",
+  "evaluacion": "Métricas solo en calles reservadas. Sin ajuste de hiperparámetros con la prueba; modelo guardado sin reentrenar sobre prueba."
+}

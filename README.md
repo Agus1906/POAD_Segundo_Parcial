@@ -23,6 +23,21 @@ Se incluye el modelo entrenado. Para reproducir el entrenamiento:
 En la máquina de preparación también se puede usar `Abrir_Dashboard.cmd`.
 El servidor es local; cerrar su consola para detenerlo. No requiere GPU.
 
+## Estimación comercial con XGBoost
+
+La sección 4 estima el número de comercios por calle usando actividades de cartelería, descripciones de actividad diferentes y sectores diferentes. Se entrenó en 209 calles y se reservó un conjunto de 53 calles (semilla 7). Los filtros por actividad no cambian esta evaluación global.
+
+Resultados de prueba: R² = 0,8484; RMSE = 23,22 comercios; MAE = 7,90 comercios. La referencia que predice la media de entrenamiento obtuvo MAE = 36,27. Las métricas completas y ambas particiones están en reports/.
+
+- [Entrenamiento reproducible](entrenar_xgboost.py)
+- [Métricas y parámetros](reports/metricas_xgboost.json)
+- [Predicciones de las 53 calles de prueba](reports/prueba_calles_xgboost.csv)
+- [Captura del módulo](reports/capturas/06_xgboost.png)
+
+Para reproducir: `python entrenar_xgboost.py`. Se incluye `models/comercios_xgboost.json`; consultar una calle carga el modelo y ejecuta inferencia, sin reentrenar. El gráfico de dispersión y el CSV usan solo calles de prueba.
+
+El módulo estima asociaciones del registro existente. No predice crecimiento futuro, densidad por km², rentabilidad ni capacidad disponible. Las variables se calculan de la misma fotografía de datos y su importancia no es causal. No se presentan las calles de entrenamiento como prueba del rendimiento.
+
 ## Funcionalidad
 - ETL estricto con pandas y reporte de auditoría.
 - Filtros por calle y sector; KPIs, ranking, dona, mapa e histograma.
@@ -74,6 +89,6 @@ El repositorio incluye el CSV y el modelo entrenado. GitHub permite revisar cód
 ## Fuentes
 CSV versionado del repositorio del equipo. La documentación original atribuye la fuente a https://datos.ciudaddemendoza.gob.ar/dataset/comercios-habilitados (junio 2026); no se descargó una versión nueva ni se verificó su fecha de actualización.
 Apoyo del curso: ejemplos scikit, tensorflow y pytorch y Aprendizaje profundo.pdf en C:/POAD.
-Documentación oficial: https://scikit-learn.org/stable/modules/neural_networks_supervised.html y https://dash.plotly.com/basic-callbacks
+Documentación oficial: https://scikit-learn.org/stable/modules/neural_networks_supervised.html , https://dash.plotly.com/basic-callbacks y https://xgboost.readthedocs.io/en/stable/python/python_api.html
 
 La documentación DOCX del P1 y los módulos originales de esquema/fuente se mantienen como historial; la ejecución del P2 utiliza backend/etl.py.

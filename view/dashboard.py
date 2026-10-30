@@ -8,12 +8,15 @@ from dash import Dash, dcc, html, Input, Output, State
 from backend.etl import cargar_datos, filtrar, comercios_representativos
 from backend.estadistica import resumen
 from backend.modelo import metricas, predecir
+from backend.estimacion import cargar_resultados, cargar_prueba, estimar_calle, ETIQUETAS
 from view.matplotlib_utils import top_calles_comerciales
 from view.seaborn_utils import mapa_calor_calles_sectores
 
 LOGGER = logging.getLogger(__name__)
 df, auditoria = cargar_datos()
 evaluacion = metricas()
+evaluacion_xgb = cargar_resultados()
+prueba_xgb = cargar_prueba()
 app = Dash(__name__, assets_folder=str(Path(__file__).resolve().parents[1]/'assets'))
 app.title = 'Mendoza | Análisis comercial'
 
@@ -28,6 +31,28 @@ def vacio():
 
 def seccion(titulo, contenido):
     return html.Section([html.H2(titulo),*contenido],className='panel')
+
+def graficos_xgboost():
+    dispersion=px.scatter(prueba_xgb,x='comercios',y='Estimacion',hover_name='Calle',
+        labels={'comercios':'Comercios observados','Estimacion':'Comercios estimados'},
+        color_discrete_sequence=['#573b3e'])
+    limite=float(prueba_xgb[['comercios','Estimacion']].max().max())*1.05
+    dispersion.add_trace(go.Scatter(x=[0,limite],y=[0,limite],mode='lines',
+        line=dict(color='#7c8174',dash='dash'),name='Estimación ideal: y = x',hoverinfo='skip'))
+    dispersion.update_xaxes(range=[0,limite]);dispersion.update_yaxes(range=[0,limite])
+    importancia=pd.DataFrame([{'Variable':ETIQUETAS[k],'Importancia':v}
+        for k,v in evaluacion_xgb['importancias'].items()]).sort_values('Importancia')
+    barras=px.bar(importancia,x='Importancia',y='Variable',orientation='h',
+        text=importancia.Importancia.map(lambda x:f'{x:.1%}'),color_discrete_sequence=['#8b8174'])
+    barras.update_xaxes(tickformat='.0%',range=[0,1.12])
+    barras.update_traces(textposition='outside',textfont_color='#333333',cliponaxis=False)
+    for fig in [dispersion,barras]:
+        fig.update_layout(template='plotly_white',height=390,margin=dict(t=25,b=55,l=75,r=25),
+            legend=dict(orientation='h',y=1.12),font=dict(family='Segoe UI, sans-serif'))
+    barras.update_layout(margin=dict(l=160))
+    return dispersion,barras
+
+dispersion_xgb,importancia_xgb=graficos_xgboost()
 
 app.layout = html.Main([
     html.Header([html.H1('Tablero de Análisis Comercial de la Ciudad de Mendoza'),
@@ -64,7 +89,23 @@ app.layout = html.Main([
             tarjeta('Descripciones de prueba',str(evaluacion['prueba']),'Separación 80/20; semilla 7')],className='kpis') if evaluacion else html.P('Modelo pendiente: python entrenar.py'),
         dcc.Graph(id='confusion',figure=px.imshow(evaluacion['matriz'],x=evaluacion['clases'],y=evaluacion['clases'],text_auto=True,color_continuous_scale='Blues',labels={'x':'Sugerencia de la red','y':'Etiqueta de regla','color':'Descripciones'},aspect='auto').update_layout(height=550,margin=dict(l=230,b=150,t=20)) if evaluacion else vacio()),
         html.P('El puntaje de la red no está calibrado como probabilidad de acierto. Acuerdo con reglas no equivale a exactitud real municipal.',className='source-note')]),
-    seccion('4. Vistas del primer parcial',[
+    seccion('4. Estimación comercial con XGBoost',[
+        html.P('Estimación del número de comercios por calle a partir de cartelería y diversidad de actividades. Se evalúa en 53 calles reservadas; esta sección es global y no cambia con los filtros anteriores.'),
+        html.Div([
+            tarjeta('R² en prueba',f"{evaluacion_xgb['xgboost']['r2']:.3f}",'Coeficiente de determinación'),
+            tarjeta('RMSE',f"{evaluacion_xgb['xgboost']['rmse']:.2f}",'Comercios; penaliza errores grandes'),
+            tarjeta('MAE',f"{evaluacion_xgb['xgboost']['mae']:.2f}",'Comercios de error absoluto medio'),
+            tarjeta('MAE de referencia',f"{evaluacion_xgb['referencia_media']['mae']:.2f}",'Predice la media de entrenamiento')],className='kpis'),
+        html.Div([
+            html.Div([html.H3('Observados frente a estimados · solo prueba'),dcc.Graph(id='xgb-dispersion',figure=dispersion_xgb)]),
+            html.Div([html.H3('Importancia de variables del modelo'),dcc.Graph(id='xgb-importancia',figure=importancia_xgb)])],className='grid2'),
+        html.P('La importancia describe el uso de variables por los árboles; no demuestra causas. Las entradas provienen del mismo registro: no es un pronóstico de crecimiento, una medida por km² ni una estimación de capacidad disponible.',className='source-note'),
+        html.Label('Consultar una calle reservada para prueba',htmlFor='calle-xgb'),
+        dcc.Dropdown(id='calle-xgb',options=prueba_xgb.Calle.tolist(),value=prueba_xgb.Calle.iloc[0],clearable=False),
+        html.Div(id='resultado-xgb',role='status',className='prediction'),
+        html.Button('Descargar evaluación de las 53 calles (CSV)',id='exportar-xgb',n_clicks=0),
+        dcc.Download(id='descarga-xgb')]),
+    seccion('5. Vistas del primer parcial',[
         html.P('Referencia global sin filtros. Se conservan las visualizaciones Matplotlib y Seaborn del proyecto original.'),
         html.Div([
             html.Div([html.H3('Top 10 calles · Matplotlib'),html.Img(src='data:image/png;base64,'+top_calles_comerciales(comercios_representativos(df),'Calle'))]),
@@ -121,3 +162,19 @@ def clasificar(_,texto):
 @app.callback(Output('descarga','data'),Input('exportar','n_clicks'),State('filtro-calle','value'),State('filtro-sector','value'),prevent_initial_call=True)
 def exportar(_,calle,sector):
     return dcc.send_data_frame(filtrar(df,calle,sector).to_csv,'actividades_filtradas.csv',index=False,sep=';',encoding='utf-8-sig')
+
+@app.callback(Output('resultado-xgb','children'),Input('calle-xgb','value'))
+def consultar_xgboost(calle):
+    try:
+        r=estimar_calle(calle)
+        entradas=' · '.join(f'{ETIQUETAS[k]}: {v}' for k,v in r['entradas'].items())
+        return f"{calle}: {r['observado']} comercios observados · {r['estimado']:.1f} estimados · Error (estimado - observado): {r['error']:+.1f}. Entradas: {entradas}."
+    except (ValueError,FileNotFoundError) as error:
+        return str(error)
+    except Exception:
+        LOGGER.exception('Error en estimación XGBoost')
+        return 'No se pudo consultar la estimación. Revisá el registro del servidor.'
+
+@app.callback(Output('descarga-xgb','data'),Input('exportar-xgb','n_clicks'),prevent_initial_call=True)
+def exportar_xgboost(_):
+    return dcc.send_data_frame(prueba_xgb.to_csv,'evaluacion_xgboost_prueba.csv',index=False,sep=';',encoding='utf-8-sig')
