@@ -1,0 +1,61 @@
+{
+  "estado": "OK",
+  "verificado_en": "2026-12-08T19:07:19-03:00",
+  "auditoria": {
+    "filas_originales": 21271,
+    "sha256": "02813d78855ffd3190c9f8af0eeb8ad70eeb8c7bac705f3fb37e33723d5d6fc3",
+    "nulos_originales": {
+      "OBJECTID": 0,
+      "comercio_i": 0,
+      "definitivo": 0,
+      "estado": 0,
+      "nombre_fan": 0,
+      "calle": 5,
+      "numero": 46,
+      "tipo_activ": 0,
+      "desc_full": 130
+    },
+    "excluidos_campos_esenciales": 134,
+    "duplicados_exactos": 0,
+    "filas_limpias": 21137,
+    "comercios": 7986,
+    "calles": 262,
+    "descripciones": 226,
+    "comercios_multicalle": 0
+  },
+  "estadisticas": {
+    "actividades": 21137,
+    "comercios": 7986,
+    "calles": 262,
+    "media": 2.646756824442775,
+    "mediana": 2.0,
+    "desvio": 1.889924151518122,
+    "p25": 1.0,
+    "p75": 4.0,
+    "maximo": 18,
+    "concentracion_top10": 0.37052341597796146
+  },
+  "red_neuronal": {
+    "acuerdo_con_reglas": 0.8695652173913043,
+    "f1_macro": 0.6242690058479532,
+    "entrenamiento": 180,
+    "prueba": 46,
+    "ejemplo_defensa": {
+      "sector": "Gastronomía y Alimentos",
+      "puntaje": 0.9987074546887978,
+      "revisar": false
+    }
+  },
+  "xgboost": {
+    "r2": 0.8483847975730896,
+    "rmse": 23.2243195498746,
+    "mae": 7.897181034088135,
+    "entrenamiento": 209,
+    "prueba": 53,
+    "mae_referencia": 36.27137311546447
+  },
+  "filtro_san_martin": {
+    "actividades": 2011,
+    "comercios": 771
+  }
+}

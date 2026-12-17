@@ -9,6 +9,31 @@ Repositorio de entrega: https://github.com/Agus1906/POAD_Segundo_Parcial
 Continuación de https://github.com/AlejandroPascolo/parcial-poad-dash
 Base de código: commit 123e817ee6d3d54dd1f7f69cc5c7874e95933ef5.
 
+## Preparación del examen final
+
+- [Guía de defensa oral para los cuatro integrantes (PDF, 14 páginas)](final/output/pdf/Guia_Defensa_Final_POAD.pdf)
+- [Guion y temario editables](final/guia_defensa.json)
+- [Comprobación de datos, particiones y modelos](final/verificar_defensa.py)
+- [Ensayo automático de la demostración](final/ensayar_demostracion.py)
+- [Generador del PDF de preparación](final/generar_guia.py)
+- [Empaquetado de la preparación](final/empaquetar_final.py)
+
+La guía distribuye ETL, visualización, estadística/XGBoost y red neuronal entre los cuatro integrantes, e incluye demostración, preguntas y repaso teórico. El reparto y los tiempos son propuestas de ensayo.
+
+Desde la raíz del proyecto, usando el Python del entorno con las dependencias instaladas:
+
+```powershell
+python -X utf8 final/verificar_defensa.py
+```
+
+Para ensayar las interacciones, iniciar primero el dashboard con `python app.py` y luego ejecutar en otra consola:
+
+```powershell
+python -X utf8 final/ensayar_demostracion.py
+```
+
+El ensayo de navegador requiere las dependencias de `requirements-dev.txt` y Microsoft Edge en Windows. El PDF puede consultarse directamente en GitHub sin instalar Python. `final/verificacion/estado_defensa.json` conserva la comprobación del 8 de diciembre de 2026.
+
 ## Inicio en Windows
 1. Instalar Python 3.14 (versión verificada).
 2. Abrir PowerShell en esta carpeta.

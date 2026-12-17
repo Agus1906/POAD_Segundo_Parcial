@@ -1,0 +1,187 @@
+{
+  "titulo": "Guía de defensa oral - Final de POAD",
+  "paginas": [
+    {
+      "titulo": "Final de POAD: qué preparar",
+      "bloques": [
+        ["texto", "Equipo: Alejandro Páscolo, Marisa Páez, Agustina Irisarri y Emiliano Gómez. Docente: Juan Caballero Gallar. IES 9-008 Manuel Belgrano. Preparación: 08/12/2026. Esta guía toma como base la consigna del final y el proyecto existente; no sustituye su comprensión ni fija condiciones nuevas de evaluación."],
+        ["subtitulo", "La evaluación"],
+        ["texto", "El final es oral: presentar el proyecto de los parciales funcionando en computadora, responder preguntas y reflexionar sobre el desarrollo. La documentación puede llevarse como apoyo y queda para el equipo. El docente no fija una duración en la consigna. Los tiempos que siguen son propuestas de ensayo."],
+        ["tabla", [["Requisito", "Dónde demostrarlo"], ["ETL con pandas", "backend/etl.py: lectura, limpieza, validación y clasificación sectorial."], ["Visualización especializada", "Plotly, Matplotlib y Seaborn en view/."], ["Framework", "Dash en view/dashboard.py; inicio en app.py."], ["Descripción o pronóstico", "NumPy en backend/estadistica.py y estimación XGBoost por calle."], ["Aprendizaje profundo", "MLPClassifier de dos capas ocultas; entrenar.py y backend/modelo.py."]]],
+        ["subtitulo", "Recorrido de estudio"],
+        ["texto", "Páginas 2 a 5: reparto y guion. Página 6: demostración y recuperación. Página 7: preguntas críticas. Páginas 8 a 13: teoría de las cuatro áreas de la consigna. Página 14: simulacro y comprobación técnica."],
+        ["texto", "Todos deben entender el circuito CSV → ETL → análisis → tablero → interpretación. Cada integrante puede profundizar su bloque, pero debe poder explicar el objetivo de ambos modelos y la diferencia entre una actividad y un comercio."]
+      ]
+    },
+    {
+      "titulo": "1. Alejandro: ETL y arquitectura",
+      "bloques": [
+        ["texto", "Ensayo sugerido: 3 minutos. Mostrar KPI globales y abrir backend/etl.py. Objetivo: explicar qué representa una fila y cómo se obtienen los totales."],
+        ["subtitulo", "Guion para adaptar"],
+        ["texto", "“Analizamos un registro de actividades comerciales de Mendoza. Una fila es una actividad; un comercio puede registrar varias. Por eso distinguimos actividades de IDs de comercio. El CSV original tiene 21.271 filas. Excluimos 134 sin información esencial y quedan 21.137 actividades, 7.986 comercios y 262 calles. La limpieza se hace con pandas y produce una auditoría. La extracción y transformación están separadas de los modelos y de la interfaz.”"],
+        ["subtitulo", "Qué mostrar en código"],
+        ["texto", "1. cargar_datos lee con punto y coma y UTF-8 estricto.<br/>2. Verifica columnas, renombra campos y normaliza textos.<br/>3. Excluye nulos esenciales y valida IDs positivos y enteros.<br/>4. Unifica calles y aplica las reglas de sector del P1.<br/>5. Elimina duplicados exactos y controla conflictos de ID_Registro.<br/>6. Devuelve actividades y auditoría; filtrar intersecta calle y sector."],
+        ["subtitulo", "Repreguntas"],
+        ["texto", "¿Por qué no eliminar todos los IDs de comercio repetidos? Porque representan múltiples actividades válidas. En cambio, ID_Registro debe identificar una fila de actividad sin conflictos. ¿Cuántos duplicados exactos se eliminaron? Cero en esta copia; exclusión de nulos no equivale a deduplicación."],
+        ["texto", "¿Por qué 5 nulos de calle y 130 de actividad producen 134 exclusiones? Una fila tiene ambos problemas y se cuenta una sola vez. ¿Cómo identificamos la copia? Conservamos los bytes y su SHA-256. El origen municipal está atribuido por el P1; no se descargó un padrón nuevo."],
+        ["texto", "El ID es el identificador administrativo disponible: sin validar el catastro no debemos asegurar que cada ID sea un local físico independiente perfecto. Transición: “Marisa muestra cómo se explora esta base depurada”."]
+      ]
+    },
+    {
+      "titulo": "2. Marisa: gráficos e interacción",
+      "bloques": [
+        ["texto", "Ensayo sugerido: 3 minutos. Mostrar las secciones 1 y 2 del tablero y abrir actualizar en view/dashboard.py."],
+        ["subtitulo", "Guion para adaptar"],
+        ["texto", "“Dash integra el tablero y sus callbacks. Los filtros de calle y sector se intersectan; el mismo conjunto de filas alimenta los KPI, gráficos, estadísticas y exportación. Las barras comparan comercios por calle. La dona muestra actividades por sector. El mapa cruza calles y sectores. El histograma permite observar cuántas actividades registra cada comercio.”"],
+        ["subtitulo", "Demostración"],
+        ["texto", "1. Mostrar los totales globales.<br/>2. Elegir AV. SAN MARTÍN: deben verse 771 comercios y 2.011 actividades.<br/>3. Consultar una barra y una celda con el cursor.<br/>4. Descargar el CSV filtrado.<br/>5. Restablecer y comprobar el retorno a los totales."],
+        ["texto", "La dona cuenta actividades, cada una asignada a un sector. No asignamos todo un comercio al sector de su primera actividad. Un mismo ID puede participar en varios sectores; sus conteos por sector no se suman como categorías exclusivas. Los porcentajes de la dona usan las actividades seleccionadas como denominador."],
+        ["subtitulo", "Repreguntas"],
+        ["texto", "Un callback es una función que Dash invoca cuando cambia una propiedad de entrada. Input dispara la actualización; State aporta un valor sin dispararla por sí solo. Los gráficos Plotly permiten hover y exploración. Las vistas de Matplotlib y Seaborn del P1 son imágenes globales; no se presentan como filtrables."],
+        ["texto", "Las barras parten de cero. Las líneas no son adecuadas para inventar continuidad temporal entre nombres de calles. El mapa representa frecuencias de actividades, no densidad por km². La evaluación de los modelos es global y no cambia al filtrar actividades."],
+        ["texto", "Transición: “Agustina explica qué significan las medidas y la estimación por calle”."]
+      ]
+    },
+    {
+      "titulo": "3. Agustina: estadística y XGBoost",
+      "bloques": [
+        ["texto", "Ensayo sugerido: 3 a 4 minutos. Mostrar secciones 2 y 4. Abrir backend/estadistica.py y entrenar_xgboost.py."],
+        ["subtitulo", "Guion para adaptar"],
+        ["texto", "“Describimos las actividades por comercio: media 2,65, mediana 2 y desviación poblacional 1,89. Después agregamos por calle. XGBoost estima la cantidad de comercios usando cartelería, diversidad de actividades y diversidad de sectores. Entrenamos con 209 calles y reservamos 53 para prueba. El R² es 0,8484 y el MAE 7,90 comercios, frente a 36,27 de una referencia que predice la media de entrenamiento.”"],
+        ["tabla", [["Indicador", "Interpretación"], ["Media / mediana", "Actividades por ID: promedio y centro; no comercios por calle."], ["Desviación poblacional", "Dispersión de ese conteo, con ddof=0."], ["R² = 0,8484", "Comparación de error cuadrático con la media del objetivo de prueba; no porcentaje de certeza."], ["RMSE = 23,22", "Error en comercios; penaliza más los errores grandes."], ["MAE = 7,90", "Promedio de errores absolutos en las 53 calles reservadas."]]],
+        ["texto", "XGBoost suma árboles que corrigen progresivamente los errores del ensamble. No es la red neuronal del proyecto. Usamos 100 árboles, profundidad máxima 4 y learning_rate 0,08. No elegimos parámetros mirando esta prueba. El modelo guardado se carga para consultar, sin volver a entrenarlo."],
+        ["texto", "En la dispersión, y = x indica estimación perfecta. Por encima se sobreestima; por debajo se subestima. Las importancias describen el uso de variables dentro del modelo, no sus efectos causales."],
+        ["texto", "Límite central: las entradas provienen del mismo registro que el objetivo. Reconstruimos asociaciones contemporáneas. No demostramos crecimiento futuro, demanda, capacidad disponible ni densidad por superficie. El conteo ya existe y sirve para evaluar el ejercicio; una aplicación real necesita un escenario en el que el objetivo no esté disponible."],
+        ["texto", "Transición: “Emiliano muestra el modelo que clasifica descripciones”."]
+      ]
+    },
+    {
+      "titulo": "4. Emiliano: red neuronal",
+      "bloques": [
+        ["texto", "Ensayo sugerido: 3 a 4 minutos. En sección 3 escribir VENTA DE ALIMENTOS Y BEBIDAS y presionar Sugerir sector. Abrir entrenar.py y backend/modelo.py."],
+        ["subtitulo", "Guion para adaptar"],
+        ["texto", "“La red sugiere uno de seis sectores a partir de una descripción. Separamos 180 textos para entrenamiento y 46 distintos para prueba. TF-IDF transforma fragmentos de caracteres en 1.500 características; se ajusta solo con entrenamiento. El MLP tiene capas ocultas de 64 y 32 neuronas ReLU. Logró 40 aciertos en 46 casos: 86,96% de acuerdo con las reglas. El F1 macro es 0,624 y revela problemas en sectores minoritarios.”"],
+        ["subtitulo", "Qué hace realmente el código"],
+        ["texto", "El optimizador es L-BFGS, no Adam. Ajusta pesos y sesgos usando derivadas de la pérdida de clasificación con penalización L2. El entrenamiento terminó en 76 iteraciones sin aviso de convergencia. El pipeline guarda vectorizador y red juntos. Durante la consulta se usa transform, no fit_transform: el vocabulario permanece fijo."],
+        ["texto", "Las etiquetas proceden de reglas de palabras clave del P1. Son etiquetas débiles y no categorías certificadas por expertos. Separar descripciones evita repetir textos exactos entre entrenamiento y prueba, pero no convierte las etiquetas en una verdad independiente."],
+        ["subtitulo", "Preguntas difíciles"],
+        ["texto", "¿La accuracy alta alcanza? No. Industria tiene un caso de prueba y Servicios tres; la red no acertó esos casos. La clase mayoritaria influye en la accuracy. ¿Más neuronas mejora siempre? No; con pocos ejemplos puede aumentar sobreajuste. ¿La semilla demuestra calidad? Solo facilita reproducir la partición y la inicialización."],
+        ["texto", "El puntaje del ejemplo puede superar 99%, pero no está calibrado como probabilidad de acertar. Incluso una salida alta requiere revisión humana. El umbral 0,70 es una señal de revisión prioritaria, no una garantía validada."],
+        ["texto", "Cierre: “Integramos datos y modelos con resultados reproducibles, distinguiendo lo observado de lo estimado y reconociendo los límites”."]
+      ]
+    },
+    {
+      "titulo": "5. Demostración y recuperación",
+      "bloques": [
+        ["tabla", [["Paso", "Acción y explicación"], ["1", "Ejecutar Abrir_Dashboard.cmd y abrir localhost:8050; mantener el servidor encendido."], ["2", "Mostrar KPI globales: actividades y comercios tienen unidades diferentes."], ["3", "Filtrar AV. SAN MARTÍN: 771 IDs y 2.011 actividades."], ["4", "Descargar CSV y restablecer; comprobar alcance coherente."], ["5", "Mostrar estadísticas e histograma de actividades por comercio."], ["6", "Clasificar el texto de alimentos; explicar puntaje y revisión humana."], ["7", "Mostrar matriz de confusión y F1 macro, incluidos errores por clase."], ["8", "Consultar una calle de prueba con XGBoost: observado, estimado, error e inputs."], ["9", "Mostrar dispersión y exportar las 53 calles de prueba."], ["10", "Cerrar con una mejora concreta y cómo se evaluaría."]]],
+        ["subtitulo", "Si localhost no abre"],
+        ["texto", "1. Ejecutar el lanzador desde la carpeta del proyecto.<br/>2. Leer la consola; esperar el mensaje Running on http://127.0.0.1:8050.<br/>3. Abrir la URL exacta.<br/>4. Si faltan dependencias, usar el entorno de requirements.txt antes del examen.<br/>5. Si falta un modelo, revisar models/. No improvisar un entrenamiento durante la exposición."],
+        ["texto", "Llevar la computadora probada, cargador, copia completa del proyecto, CSV, ambos modelos, esta guía y documentación técnica del parcial. GitHub contiene archivos y código; no ejecuta por sí solo el servidor Dash. Probar con anticipación el equipo que efectivamente usarán."],
+        ["texto", "Ensayar también sin internet con dependencias instaladas. Las capturas sirven de apoyo ante un inconveniente, pero no sustituyen la demostración funcional solicitada. Después del ensayo satisfactorio, cualquier cambio de datos, modelos o dependencias requiere revisar lo afectado."]
+      ]
+    },
+    {
+      "titulo": "6. Preguntas críticas del proyecto",
+      "bloques": [
+        ["subtitulo", "¿Qué aporta al problema?"],
+        ["texto", "Permite explorar un registro, distinguir actividades de comercios y comparar distribuciones con filtros coherentes. Los modelos son ejercicios reproducibles de clasificación y estimación. No acreditan por sí solos ahorro económico ni mejores decisiones municipales: esos efectos requieren evaluación de uso."],
+        ["subtitulo", "¿Por qué entrenar una red sobre reglas existentes?"],
+        ["texto", "Demuestra aprendizaje supervisado con las etiquetas débiles disponibles. La regla es una referencia transparente y no afirmamos que la red la supere. El siguiente paso es obtener textos nuevos y etiquetas expertas, especialmente de sectores con pocos ejemplos."],
+        ["subtitulo", "¿Cómo controlamos fuga de información?"],
+        ["texto", "Para texto, separamos descripciones distintas antes de ajustar TF-IDF. Para regresión, separamos calles completas antes de entrenar. El modelo guardado no se reentrena con prueba. Esto controla canales concretos; no elimina todos los sesgos ni transforma variables contemporáneas en predictores del futuro."],
+        ["subtitulo", "¿Puede decirse que una calle está saturada?"],
+        ["texto", "No con esta fuente: faltan capacidad física, población, demanda, fechas y una definición operativa de saturación. Tampoco calculamos densidad sin longitud o superficie. Un conteo no es una tasa territorial."],
+        ["subtitulo", "¿Por qué reconocer los errores de Industria y Servicios?"],
+        ["texto", "Porque esta prueba no demuestra buen rendimiento en esas clases. No se deben ocultar con una accuracy global. Más etiquetas validadas y una evaluación externa aportarían evidencia. Ajustar reiteradamente hasta mejorar sobre la misma prueba y seguir llamándola independiente sería incorrecto."],
+        ["subtitulo", "¿Qué mejoraríamos primero?"],
+        ["texto", "Calidad de etiquetas y cobertura de clases; después, validación por grupos/geografía y prueba externa. Para el regresor, un caso de uso con entradas disponibles antes de conocer el objetivo. En desarrollo, funciones simples, nombres de dominio y errores específicos; agregar complejidad solo ante una necesidad real."]
+      ]
+    },
+    {
+      "titulo": "7. Python, objetos y UML",
+      "bloques": [
+        ["texto", "Una variable es un nombre enlazado a un objeto. Una constante se expresa por convención con MAYÚSCULAS; Python no impide reasignarla. El tipado es dinámico: un nombre puede referir a otro tipo en ejecución. Es fuerte: sumar un entero y una cadena sin conversión adecuada falla. Dinámico no significa débil."],
+        ["texto", "if selecciona ramas; for recorre iterables; match compara patrones; def define una función. try trata fallos previstos. with administra entrada y salida de un contexto; por ejemplo, el cierre del archivo aunque falle su lectura. No usar una captura genérica para ocultar fallos inesperados."],
+        ["codigo", "from pathlib import Path\n\nRUTA_PADRON = Path('data/comercios.csv')\n\ndef leer_encabezado(ruta_padron):\n    with ruta_padron.open(encoding='utf-8') as archivo_padron:\n        return archivo_padron.readline().strip()"],
+        ["subtitulo", "Orientación a objetos"],
+        ["texto", "Clase: define estructura y comportamiento. Objeto: instancia concreta. Atributo: estado o referencia asociado. Método: comportamiento definido en una clase. La clase Comercio del esquema del proyecto contiene constantes; el flujo principal usa funciones y no implementa una jerarquía compleja de entidades."],
+        ["tabla", [["Relación", "Ejemplo conceptual / notación UML"], ["Herencia", "ComercioMinorista es un Comercio; triángulo vacío hacia la base."], ["Asociación", "Inspector inspecciona Comercio; enlace entre objetos."], ["Agregación", "CámaraComercial agrupa comercios que existen independientemente; rombo vacío en el todo."], ["Composición", "Informe contiene secciones propias; rombo lleno en el todo."], ["Dependencia", "Un servicio usa un exportador; flecha discontinua."]]],
+        ["texto", "Los ejemplos UML son para estudiar: no afirmamos que sean clases implementadas. En Python el ciclo de vida depende de las referencias; dibujar composición no garantiza por sí solo la destrucción de objetos."]
+      ]
+    },
+    {
+      "titulo": "8. Gráficos y SmartArt",
+      "bloques": [
+        ["tabla", [["Proceso mental", "Visual adecuado y cuidado"], ["Comparar categorías", "Barras o columnas; magnitudes desde cero."], ["Ver evolución ordenada", "Líneas; no inventar continuidad entre categorías nominales."], ["Composición", "Dona o apiladas; categorías y denominador explícitos."], ["Distribución", "Histograma, caja o densidad; intervalos y suavizado cambian la lectura."], ["Relacionar variables", "Dispersión; asociación no demuestra causalidad."], ["Cruzar categorías", "Mapa de calor; distinguir cantidades de porcentajes."], ["Evaluar predicción", "Observados/estimados y residuales; separar prueba de entrenamiento."], ["Comunicar una secuencia", "SmartArt de proceso o diagrama de flujo."], ["Mostrar estructura", "SmartArt de jerarquía o árbol; no equivale a tiempo."], ["Realimentación", "SmartArt de ciclo; usarlo si el proceso se repite."], ["Vínculos / partes", "Relación, matriz o pirámide según el significado."]]],
+        ["subtitulo", "Aplicación al tablero"],
+        ["texto", "El ranking usa barras para comparar calles. La dona resume actividades por sector, categorías exclusivas por fila. El mapa combina calles y sectores en una tabla de contingencia coloreada. El histograma cuenta comercios con una, dos o más actividades. La matriz de confusión cruza etiquetas con predicciones; no es un mapa geográfico."],
+        ["texto", "En la dispersión de XGBoost, estimado = observado sobre y = x. Los puntos por debajo subestiman. No confundir la recta ideal con una recta de regresión ajustada a los puntos. Revisar escalas, unidades y población antes de interpretar."],
+        ["texto", "SmartArt comunica relaciones o procesos. CSV → ETL → modelo → tablero representa dependencias operativas; el dibujo no demuestra que el código funcione ni que una hipótesis estadística sea válida."]
+      ]
+    },
+    {
+      "titulo": "9. Frecuencias, medias y dispersión",
+      "bloques": [
+        ["texto", "Frecuencia absoluta: cantidad de observaciones. Relativa: absoluta / total. Acumuladas: sumas hasta una posición en un orden significativo. El último acumulado es N en absoluta y 1 en relativa. Acumular sectores nominales en un orden arbitrario suele carecer de interpretación."],
+        ["tabla", [["Media", "Fórmula y uso"], ["Aritmética", "Σx / n: promedio de cantidades aditivas."], ["Armónica", "n / Σ(1/x), en el uso habitual con valores positivos; tasas con igual cantidad del numerador, como distancias iguales."], ["Cuadrática", "Raíz de Σx² / n; magnitud eficaz. Aplicada a errores da RMSE."], ["Geométrica", "Raíz n-ésima del producto, para valores positivos; factores multiplicativos. Para la tasa, restar 1 al factor medio."]]],
+        ["texto", "Con 2 y 4: aritmética 3; armónica 2,667; geométrica 2,828; cuadrática 3,162. Elegir según la operación del problema, no por el número que resulte más conveniente."],
+        ["texto", "Mediana: centro al ordenar; para n par en datos numéricos se promedian los dos valores centrales. Moda: valor o categoría más frecuente, con posibles empates. Varianza poblacional: desviaciones cuadradas con divisor N. Estimador muestral habitual: divisor n - 1. Desviación estándar: raíz de la varianza, en unidades originales."],
+        ["texto", "Usamos ddof=0 para describir la copia disponible, no para estimar una varianza desde un muestreo declarado. La media de actividades por comercio es 2,65, la mediana 2 y la desviación 1,89."],
+        ["subtitulo", "Densidad, asimetría y curtosis"],
+        ["texto", "Una densidad continua integra 1; las probabilidades son áreas sobre intervalos, no alturas puntuales. La asimetría positiva señala cola hacia valores altos y la negativa hacia bajos; no hay una regla universal sobre el orden entre media y mediana. La curtosis trata colas y extremos, no solo altura del pico. Exceso de curtosis normal: 0; curtosis de Pearson normal: 3. Nuestro tablero principal no calcula esas dos medidas: se estudian para teoría."]
+      ]
+    },
+    {
+      "titulo": "10. Probabilidad y muestreo",
+      "bloques": [
+        ["texto", "Posibilidad: un resultado pertenece al conjunto admisible. Probabilidad: medida de un suceso entre 0 y 1 bajo un modelo. Dos resultados posibles no son necesariamente equiprobables. A priori: asignación antes de la observación considerada según información o modelo. Frecuencial: frecuencia relativa en repeticiones comparables. Subjetiva: grado de creencia informado y coherente."],
+        ["subtitulo", "Relaciones entre sucesos"],
+        ["texto", "Conjunta: P(A ∩ B), ocurren ambos. Unión: P(A ∪ B) = P(A) + P(B) - P(A ∩ B). Condicional: P(A | B) = P(A ∩ B) / P(B), si P(B) > 0. Independencia: P(A ∩ B) = P(A)P(B). Disjuntos: intersección vacía. Disjunción e independencia no son lo mismo; sucesos disjuntos de probabilidad positiva no son independientes."],
+        ["texto", "La consigna usa “disjunta parcial” y “disjunta total”. Vincular esos términos con el apunte del profesor. En notación estándar, con solapamiento parcial no son disjuntos y se resta la intersección; con exclusión total, la intersección es vacía. Poder dibujar los conjuntos importa más que memorizar una etiqueta ambigua."],
+        ["texto", "Ejemplo didáctico sintético: de 100 comercios, 40 venden alimentos, 30 tienen cartelería y 20 cumplen ambas condiciones. La unión es 50/100. P(alimentos | cartelería) = 20/30. Estos números son para practicar, no resultados del CSV."],
+        ["tabla", [["Muestreo", "Selección"], ["Aleatorio simple", "Unidades al azar desde un marco definido."], ["Estratificado", "Se divide en estratos y se selecciona dentro de ellos; puede conservar proporciones."], ["Conglomerados", "Se seleccionan grupos naturales y todas o algunas unidades dentro de ellos."], ["Sistemático", "Inicio aleatorio y cada k-ésima unidad; vigilar periodicidad."]]],
+        ["texto", "El MLP divide descripciones con estratificación por sector. XGBoost divide calles aleatoriamente. Son particiones de evaluación; no prueban que el padrón sea representativo de la ciudad actual."]
+      ]
+    },
+    {
+      "titulo": "11. Redes neuronales y aprendizaje",
+      "bloques": [
+        ["texto", "Supervisado: entradas y etiquetas u objetivos para clasificación o regresión. No supervisado: estructura sin etiqueta objetivo proporcionada. Por refuerzo: un agente actúa y aprende mediante recompensas acumuladas. Nuestro clasificador y regresor son supervisados; el proyecto no usa aprendizaje por refuerzo."],
+        ["texto", "Una neurona combina entradas, pesos y sesgo; la activación aporta no linealidad. La pérdida mide error respecto del objetivo. La retropropagación calcula gradientes por la regla de la cadena; el optimizador usa información de derivadas para ajustar parámetros. Calcular gradientes y optimizar son tareas relacionadas, pero diferentes."],
+        ["tabla", [["Arquitectura", "Idea principal"], ["Densa / MLP", "Capas conectadas; la usamos con texto vectorizado."], ["Convolucional", "Filtros compartidos explotan estructura local; habitual en imágenes."], ["Recurrente", "Procesa secuencias con estado; variantes LSTM y GRU."], ["Por grafos", "Mensajes entre nodos y enlaces. Una tabla no trae automáticamente esos vínculos."], ["Codificadora / autoencoder", "Representación y reconstrucción; compresión y ciertos métodos de anomalías."], ["Generadora antagónica / GAN", "Generador y discriminador compiten en entrenamiento."], ["Transformadora", "Atención relaciona elementos o posiciones mediante una representación adecuada."]]],
+        ["texto", "En nuestro código, TF-IDF de caracteres produce 1.500 entradas. Usamos dos capas ocultas de 64 y 32 neuronas. ReLU = max(0, z). La salida multiclase produce puntajes normalizados; que sumen aproximadamente 1 no demuestra calibración."],
+        ["texto", "Sobreajuste: aprender detalles del entrenamiento que no generalizan. Complejidad apropiada, regularización y separación de evaluación ayudan; ninguna técnica aislada garantiza evitarlo. Reutilizar la prueba para elegir parámetros y luego llamarla independiente contamina la evaluación."]
+      ]
+    },
+    {
+      "titulo": "12. Bosques y espacios vectoriales",
+      "bloques": [
+        ["texto", "Un árbol divide el espacio de características. Random Forest diversifica árboles y agrega salidas; boosting construye el ensamble secuencialmente corrigiendo errores. En este proyecto XGBoost usa árboles potenciados. Tener muchos árboles no convierte un algoritmo en red neuronal: el MLP cumple por separado el componente de aprendizaje profundo."],
+        ["tabla", [["Función de la consigna", "Interpretación precisa"], ["Clasificador", "Predice categorías, por ejemplo RandomForestClassifier."], ["Regresor / predictor", "Predice cantidades; predictor es un término general, no una clase universal separada."], ["Detector de anomalías", "IsolationForest aísla observaciones; no identifica fraude supervisado por defecto."], ["Clúster", "Existen técnicas de proximidad o bosques no supervisados; no cualquier clasificador implementa clustering."], ["Imputador", "Un procedimiento puede usar bosques para estimar faltantes; lo imputado no se vuelve un dato observado."], ["Salida latente", "RandomTreesEmbedding codifica las hojas alcanzadas en árboles aleatorios; salida dispersa, no necesariamente de baja dimensión."], ["Superviviente", "Bosques de supervivencia modelan tiempo a evento considerando censura; no equivalen a regresión ordinaria del tiempo."]]],
+        ["subtitulo", "Representaciones y geometría"],
+        ["texto", "Un espacio vectorial admite suma y multiplicación por escalares con sus axiomas. Las geometrías esférica e hiperbólica se estudian habitualmente como variedades o espacios métricos; no todas son espacios vectoriales ordinarios. Para responder, explicar representación y distancia."],
+        ["texto", "Euclidiana: geometría plana y distancia recta. Esférica: curvatura positiva, como distancias sobre grandes círculos. Hiperbólica: curvatura negativa, útil en ciertas representaciones jerárquicas. TF-IDF representa textos mediante coordenadas de características, no geografía. Nuestro código no implementa espacios esféricos ni hiperbólicos."]
+      ]
+    },
+    {
+      "titulo": "13. Simulacro y preparación técnica",
+      "bloques": [
+        ["texto", "1. Exponer sin leer el guion, con otro integrante operando el tablero.<br/>2. Intercambiar roles y explicar el bloque de otro en un minuto.<br/>3. Responder una pregunta de cada área teórica.<br/>4. Identificar qué afirmaciones se sostienen con los datos y cuáles necesitan evidencia adicional.<br/>5. Cerrar con una mejora concreta y su forma de evaluación."],
+        ["subtitulo", "Preguntas para alternar entre los cuatro"],
+        ["texto", "¿Qué elimina realmente drop_duplicates? ¿Qué ocurre con un filtro sin filas? ¿Por qué acumular sectores puede engañar? ¿Por qué ddof=0? ¿Qué diferencia MAE y RMSE? ¿Qué es una referencia predictiva? ¿Qué aprende TF-IDF? ¿Por qué estratificar no resuelve textos repetidos? ¿Cómo se distinguen disjunción e independencia? ¿Qué datos faltan para hablar de crecimiento futuro?"],
+        ["subtitulo", "Reflexión propuesta"],
+        ["texto", "“La decisión principal fue mantener coherencia entre la unidad del dato y lo mostrado. Un modelo puede obtener una buena métrica y aun así no responder una pregunta de negocio. Por eso separamos prueba, usamos referencias y explicamos límites. Continuaríamos con etiquetas revisadas y datos temporales o territoriales adecuados antes de automatizar decisiones.” Adaptar a lo que cada uno efectivamente comprendió y realizó."],
+        ["subtitulo", "Comandos del ensayo"],
+        ["codigo", "cd C:\\POAD\\parcial2\nC:\\POAD\\.venv\\Scripts\\python.exe -X utf8 final/verificar_defensa.py\nC:\\POAD\\.venv\\Scripts\\python.exe -X utf8 final/ensayar_demostracion.py"],
+        ["texto", "La primera herramienta revisa fuente, particiones y métricas del modelo guardado sin reentrenar. La segunda requiere el servidor iniciado y agrega la prueba de navegador: filtros, clasificación, XGBoost y descargas. Revisar los mensajes de error antes del examen."],
+        ["subtitulo", "Fuentes y alcance"],
+        ["texto", "Consigna 2026 POAD final.pdf, una página; código y reports/ del proyecto; comprobación actual en final/verificacion/estado_defensa.json. Los tiempos y el reparto son sugerencias, no exigencias atribuidas al docente. Referencias oficiales: scikit-learn (IsolationForest y RandomTreesEmbedding) y scikit-survival (RandomSurvivalForest); sus enlaces completos se incluyen en el contenido editable de esta guía. Esas técnicas especializadas se estudian como teoría y no se presentan como implementadas."]
+      ]
+    }
+  ],
+  "referencias": [
+    "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html",
+    "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomTreesEmbedding.html",
+    "https://scikit-survival.readthedocs.io/en/stable/user_guide/random-survival-forest.html"
+  ]
+}
